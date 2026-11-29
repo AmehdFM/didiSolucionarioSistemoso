@@ -1,0 +1,32 @@
+# Compilacion y archivos temporales de .NET
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+TestResults/
+*.log
+
+# Configuracion personal de IDEs
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Configuracion local con credenciales (usar appsettings.example.json como guia)
+/appsettings.json
+/appsettings.Development.json
+appsettings.*.local.json
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Dependencias de herramientas y sistema operativo
+node_modules/
+.DS_Store
+Thumbs.db
