@@ -206,6 +206,14 @@ pre code { color: inherit; }
 .filter-result { color: var(--color-text-muted); font-size: .85rem; padding: 12px 0 0; }
 .demo-result { border-top: 1px solid var(--color-border); padding-top: 12px; margin-top: 12px; }
 .editor-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
+.flow-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.flow-grid > * { min-width: 0; }
+.flow-screen { border-top: 3px solid var(--color-primary); }
+.flow-screen h4 { color: var(--color-primary); }
+.flow-logic { background: var(--color-primary-soft); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 16px 20px; font-size: .87rem; }
+.flow-logic li + li { margin-top: 6px; }
+.diagram-frame[data-diagram^="public-" ] svg, .diagram-frame[data-diagram^="admin-" ] svg { min-width: 600px; }
+@media (max-width: 800px) { .flow-grid { grid-template-columns: 1fr; } }
 .editor-grid > * { min-width: 0; }
 .markdown-editor { font-family: var(--bs-font-monospace); font-size: .85rem; line-height: 1.6; resize: vertical; tab-size: 4; }
 .markdown-output { min-height: 160px; overflow-wrap: anywhere; }
@@ -244,6 +252,8 @@ section[id], article[id] { scroll-margin-top: 24px; }
         <button class="nav-link" id="pantallas-tab" data-bs-toggle="tab" data-bs-target="#pantallas" type="button" role="tab" aria-controls="pantallas" aria-selected="false" tabindex="-1"><span class="tab-number">02</span>Pantallas</button>
         <button class="nav-link" id="branding-tab" data-bs-toggle="tab" data-bs-target="#branding" type="button" role="tab" aria-controls="branding" aria-selected="false" tabindex="-1"><span class="tab-number">03</span>Branding y componentes</button>
         <button class="nav-link" id="contenido-tab" data-bs-toggle="tab" data-bs-target="#contenido" type="button" role="tab" aria-controls="contenido" aria-selected="false" tabindex="-1"><span class="tab-number">04</span>Markdown y bibliotecas</button>
+        <button class="nav-link" id="flujo-publico-tab" data-bs-toggle="tab" data-bs-target="#flujo-publico" type="button" role="tab" aria-controls="flujo-publico" aria-selected="false" tabindex="-1"><span class="tab-number">05</span>Flujo público</button>
+        <button class="nav-link" id="flujo-admin-tab" data-bs-toggle="tab" data-bs-target="#flujo-admin" type="button" role="tab" aria-controls="flujo-admin" aria-selected="false" tabindex="-1"><span class="tab-number">06</span>Flujo administrativo</button>
       </div>
     </nav>
     <noscript><div class="ss-alert mb-4">Activa JavaScript para cambiar de pestaña y renderizar los diagramas.</div></noscript>
@@ -382,17 +392,19 @@ section[id], article[id] { scroll-margin-top: 24px; }
 
       <section class="tab-pane" id="pantallas" role="tabpanel" aria-labelledby="pantallas-tab" tabindex="0">
         <div class="section-heading"><div><h2>El recorrido de las personas</h2><p>Consulta pública de materiales y administración de contenido. Este mapa define el comportamiento esperado de las pantallas por desarrollar.</p></div><span class="ss-tag">Diseño propuesto</span></div>
-        <article class="ss-card pad doc-block"><h3>Mapa de navegación</h3><p class="ss-muted">Dos áreas conectadas por el inicio y el cierre de sesión.</p><div class="diagram-frame" data-diagram="screens" role="img" aria-label="Navegación del área pública y administrativa"><p class="diagram-status">Cargando diagrama Mermaid…</p></div>
+        <article class="ss-card pad doc-block"><h3>Mapa de navegación</h3><p class="ss-muted">El login es un puente de acceso entre el área pública y la administrativa. Los detalles de cada recorrido y sus datos se desarrollan en las pestañas «Flujo público» y «Flujo administrativo».</p><div class="diagram-frame" data-diagram="screens" role="img" aria-label="Navegación del área pública, el acceso y el área administrativa"><p class="diagram-status">Cargando diagrama Mermaid…</p></div>
           <details><summary>Ver fuente Mermaid</summary><pre><code id="source-screens">flowchart TD
     subgraph Publico["Área pública"]
         A["Menú principal&lt;br/&gt;Listado de ejercicios y temas"]
         B["Material detalle"]
-        C["Login"]
         A -->|Seleccionar material| B
         B -->|Volver| A
-        A -->|Iniciar sesión| C
-        C -->|Volver| A
     end
+    subgraph Acceso["Puente de acceso"]
+        C["Login"]
+    end
+    A -->|Iniciar sesión| C
+    C -->|Volver o cancelar| A
     subgraph Admin["Área administrativa"]
         D["Menú de administración&lt;br/&gt;Materiales y etiquetas"]
         E["Crear / Editar material"]
@@ -402,7 +414,8 @@ section[id], article[id] { scroll-margin-top: 24px; }
         D -->|Crear o editar etiqueta| F
         F -->|Guardar o cancelar| D
     end
-    C -->|Login correcto| D
+    C -->|Sesión válida y acceso autorizado| D
+    C -->|Credenciales inválidas| C
     D -->|Cerrar sesión| A</code></pre><button class="copy-button mt-2" data-copy="source-screens" type="button">Copiar Mermaid</button></details>
         </article>
         <article class="ss-card pad doc-block"><h3>Contrato de pantallas</h3><p class="ss-muted">Rutas, controladores y vistas sugeridos. El proyecto todavía conserva las vistas iniciales de Home.</p><div class="table-responsive"><table class="table ss-table spec-table"><thead><tr><th scope="col">Pantalla</th><th scope="col">Ruta propuesta</th><th scope="col">Vista propuesta</th><th scope="col">Contenido y acciones</th></tr></thead><tbody>
@@ -715,6 +728,194 @@ bool resultado = a || (a &amp;&amp; b);
         </article>
         <article class="ss-card pad doc-block"><h3>Referencias oficiales</h3><ul class="small mb-0"><li><a href="https://xoofx.github.io/markdig/docs/extensions/mathematics/" target="_blank" rel="noopener noreferrer">Markdig: matemáticas y salida HTML</a></li><li><a href="https://xoofx.github.io/markdig/docs/extensions/diagrams/" target="_blank" rel="noopener noreferrer">Markdig: bloques Mermaid</a></li><li><a href="https://katex.org/docs/autorender" target="_blank" rel="noopener noreferrer">KaTeX: extensión auto-render y delimitadores</a></li><li><a href="https://mermaid.js.org/config/usage.html" target="_blank" rel="noopener noreferrer">Mermaid: importación e inicialización</a></li><li><a href="https://github.com/highlightjs/highlight.js#basic-usage" target="_blank" rel="noopener noreferrer">Highlight.js: carga y coloreado de bloques</a></li></ul></article>
       </section>
+      <section class="tab-pane" id="flujo-publico" role="tabpanel" aria-labelledby="flujo-publico-tab" tabindex="0">
+        <div class="section-heading"><div><h2>Flujo del usuario final</h2><p>Explorar ejercicios y temas, encontrar un material y consultar su contenido. Este recorrido es público, de lectura y no requiere iniciar sesión.</p></div><span class="ss-tag">Especificación propuesta</span></div>
+        <div class="nav-anchors"><a href="#public-navigation">Pantallas</a><a href="#public-screen-details">Detalle de cada pantalla</a><a href="#public-data">Flujo de datos</a><a href="#public-models">Modelos</a><a href="#public-actions">Controladores y métodos</a></div>
+        <div class="ss-alert doc-block small"><strong>Estado del proyecto:</strong> los modelos y AppDbContext existen; las acciones, ViewModels y pantallas de este flujo están por implementar. «Área pública» y «área administrativa» son divisiones funcionales, no una configuración de ASP.NET Areas.</div>
+        <article class="ss-card pad doc-block" id="public-navigation"><div class="small-label mb-2">01 / Navegación</div><h3>Pantallas del recorrido público</h3><p class="ss-muted">El login está fuera del área pública. Solo se visita al decidir entrar a la administración.</p><div class="diagram-frame" data-diagram="public-screens" role="img" aria-label="Recorrido de pantallas públicas con login como puente externo"><p class="diagram-status">Cargando diagrama Mermaid…</p></div>
+          <details><summary>Ver fuente Mermaid</summary><pre><code id="source-public-screens">flowchart TD
+    ps_V["Visitante"] --> ps_A
+    subgraph ps_Publico["Área pública - sin sesión"]
+        ps_A["Listado de ejercicios y temas"]
+        ps_F["Listado filtrado o página de resultados"]
+        ps_B["Detalle del material"]
+        ps_E["Estado sin coincidencias"]
+        ps_N["Material no encontrado - 404"]
+        ps_A -->|Buscar, filtrar o cambiar página| ps_F
+        ps_F -->|Sin coincidencias| ps_E
+        ps_E -->|Limpiar filtros| ps_A
+        ps_A -->|Abrir material| ps_B
+        ps_F -->|Abrir material| ps_B
+        ps_B -->|Volver conservando filtros y página| ps_F
+        ps_B -->|ID inexistente| ps_N
+        ps_N -->|Volver al listado| ps_A
+    end
+    subgraph ps_Puente["Puente de acceso - fuera del área pública"]
+        ps_L["Login"]
+    end
+    ps_A -->|Iniciar sesión| ps_L
+    ps_L -->|Cancelar| ps_A
+    ps_L -->|Sesión válida y autorización| ps_ADM["Área administrativa"]</code></pre><button type="button" class="copy-button mt-2" data-copy="source-public-screens">Copiar Mermaid</button></details>
+          <p class="diagram-note">El listado filtrado y el estado vacío son variantes de la misma vista; no necesitan pantallas o controladores separados. El 404 corresponde a la respuesta ante una solicitud de detalle inexistente.</p>
+        </article>
+        <article class="doc-block" id="public-screen-details"><div class="small-label mb-2">02 / Qué ve y hace la persona</div><h3 class="mb-3">Detalle de las pantallas</h3><div class="flow-grid">
+          <section class="ss-card pad flow-screen"><h4>Listado · /Materiales</h4><p class="small"><strong>Ve:</strong> título, tipo y etiquetas de cada material, cantidad de resultados, búsqueda y navegación por páginas. No necesita descargar el procedimiento completo para armar las tarjetas.</p><p class="small"><strong>Hace:</strong> busca por título, filtra por tipo y etiqueta, combina filtros, limpia la búsqueda o abre un material. Puede elegir «Iniciar sesión» para salir del recorrido público.</p><p class="small"><strong>Recibe:</strong> texto de búsqueda, tipo seleccionado, etiqueta seleccionada y página, mediante parámetros GET. Cambiar un filtro vuelve a la primera página.</p><p class="small ss-muted mb-0"><strong>Estados:</strong> catálogo con resultados; catálogo todavía vacío; búsqueda sin coincidencias; error de consulta con mensaje y opción de reintentar. Los filtros quedan visibles para poder corregirlos.</p></section>
+          <section class="ss-card pad flow-screen"><h4>Detalle · /Materiales/Details/{id}</h4><p class="small"><strong>Ve:</strong> título del material, tipo, etiquetas, enunciado y procedimiento. El Markdown muestra texto, fórmulas, diagramas y código en el orden escrito.</p><p class="small"><strong>Hace:</strong> lee, sigue enlaces de referencia y vuelve al listado. La navegación de retorno conserva los parámetros de filtros y página cuando proviene del listado.</p><p class="small"><strong>Recibe:</strong> ID del material y contexto opcional de búsqueda. El servidor entrega un ViewModel con contenido preparado para mostrar, no la entidad Usuario completa.</p><p class="small ss-muted mb-0"><strong>Estados:</strong> detalle válido; 404 si no existe; contenido vacío o antiguo sin las claves esperadas; fórmula o diagrama inválido con mensaje local sin ocultar el resto del material. La identidad pública del autor está por definir; no mostrar contraseñas ni correos por defecto.</p></section>
+        </div></article>
+        <article class="ss-card pad doc-block" id="public-data"><div class="small-label mb-2">03 / Flujo de datos</div><h3>Desde la búsqueda hasta el contenido renderizado</h3><p class="ss-muted">Rectángulos: actores y vistas. Nodos redondeados: procesos. Cilindros: almacenamiento. Las flechas indican qué información pasa entre ellos; este flujo no modifica la base.</p><div class="diagram-frame" data-diagram="public-data" role="img" aria-label="Flujo de datos de consulta y visualización de materiales públicos"><p class="diagram-status">Cargando diagrama Mermaid…</p></div>
+          <details><summary>Ver fuente Mermaid</summary><pre><code id="source-public-data">flowchart TD
+    pd_U["Visitante / navegador"]
+    pd_P1(["1.0 Recibir búsqueda y validar filtros - Index"])
+    pd_P2(["2.0 Consultar con AppDbContext"])
+    pd_D1[("material + tipo_contenido")]
+    pd_D2[("etiqueta + material_etiqueta")]
+    pd_L["Vista del listado - ViewModel resumido"]
+    pd_P3(["3.0 Buscar material por ID - Details"])
+    pd_P4(["4.0 Leer enunciado y procedimiento del diccionario"])
+    pd_P5(["5.0 Convertir Markdown a HTML - servicio Markdig"])
+    pd_H["Vista de detalle - HTML preparado"]
+    pd_P6(["6.0 Renderizar KaTeX, Mermaid y código en navegador"])
+    pd_U -->|GET: título, tipo, etiqueta y página| pd_P1
+    pd_P1 -->|Criterios válidos| pd_P2
+    pd_P2 -->|Consulta de materiales y tipo| pd_D1
+    pd_D1 -->|Filas y total de coincidencias| pd_P2
+    pd_P2 -->|Consulta de etiquetas y relaciones| pd_D2
+    pd_D2 -->|Etiquetas del listado y opciones| pd_P2
+    pd_P2 -->|Resumen, filtros y paginación| pd_L
+    pd_L -->|Página HTML| pd_U
+    pd_U -->|GET: ID de material| pd_P3
+    pd_P3 -->|Consultar detalle con relaciones| pd_D1
+    pd_D1 -->|Material con contenido jsonb convertido a diccionario| pd_P3
+    pd_P3 -->|Consultar etiquetas| pd_D2
+    pd_D2 -->|Etiquetas asociadas| pd_P3
+    pd_P3 -->|Material existente| pd_P4
+    pd_P3 -->|Material inexistente| pd_N["Respuesta 404"]
+    pd_N --> pd_U
+    pd_P4 -->|Textos Markdown originales| pd_P5
+    pd_P5 -->|HTML validado para la vista| pd_H
+    pd_H -->|Página de detalle| pd_P6
+    pd_P6 -->|Texto, fórmulas, diagramas y código| pd_U</code></pre><button type="button" class="copy-button mt-2" data-copy="source-public-data">Copiar Mermaid</button></details>
+          <p class="diagram-note">Las consultas se proyectan a datos de lectura. Autoría, si se incorpora a la interfaz pública, exige acordar antes qué datos de Usuario son públicos; el diagrama no presupone esa exposición.</p>
+        </article>
+        <article class="ss-card pad doc-block" id="public-models"><div class="small-label mb-2">04 / Modelos y contratos</div><h3>Qué modelos usa este recorrido</h3><div class="table-responsive"><table class="table ss-table spec-table"><thead><tr><th scope="col">Modelo</th><th scope="col">Uso</th><th scope="col">Datos necesarios</th></tr></thead><tbody>
+          <tr><td><code>Material</code> · existente</td><td>Tarjetas y detalle.</td><td>ID y título; en detalle también <code>Contenido["enunciado"]</code> y <code>Contenido["procedimiento"]</code>.</td></tr><tr><td><code>TipoContenido</code> · existente</td><td>Filtro y clasificación.</td><td>ID y nombre del tipo: ejercicio o tema según el catálogo.</td></tr><tr><td><code>Etiqueta</code> · existente</td><td>Filtro y etiquetas de los resultados.</td><td>ID y nombre; navegación <code>Material.Etiquetas</code>.</td></tr><tr><td><code>Usuario</code> · existente</td><td>Relación de autoría disponible en el dominio.</td><td>No se envía la entidad completa al público. No interviene en la consulta básica ni se usa para exigir login.</td></tr><tr><td><code>ListadoMaterialesViewModel</code> · propuesto</td><td>Contrato de Index con su vista.</td><td>Resumen de materiales, filtros actuales, opciones de filtros, total y página.</td></tr><tr><td><code>DetalleMaterialViewModel</code> · propuesto</td><td>Contrato de Details con su vista.</td><td>Título, tipo, etiquetas, HTML de enunciado y procedimiento, y contexto de retorno.</td></tr>
+        </tbody></table></div><p class="small ss-muted mb-0">Los ViewModels no son tablas ni requieren migraciones. Las relaciones de etiquetas utilizan la tabla de unión configurada en EF, sin clase intermedia propia.</p></article>
+        <article class="ss-card pad doc-block" id="public-actions"><div class="small-label mb-2">05 / Controlador y métodos</div><h3>MaterialesController · acciones públicas</h3><p class="ss-muted">Responsabilidades propuestas en lenguaje lógico. No representan código implementado.</p><h4 class="mt-4">GET Index(búsqueda, tipoId, etiquetaId, página)</h4><ol class="flow-logic"><li>Leer los parámetros; limpiar la búsqueda y normalizar la página y los filtros.</li><li>Consultar materiales; combinar búsqueda por título, tipo y etiqueta si están presentes.</li><li>Contar coincidencias y obtener solo la página solicitada, con un orden estable.</li><li>Preparar tarjetas resumidas, catálogos de filtros y estado de la búsqueda en el ViewModel.</li><li>Mostrar <code>Views/Materiales/Index.cshtml</code>, con resultados o el estado vacío correspondiente.</li></ol>
+          <h4 class="mt-4">GET Details(id, contextoDeRetorno)</h4><ol class="flow-logic"><li>Validar el ID y consultar el material, su tipo y sus etiquetas.</li><li>Si no existe, responder 404. Si existe, leer los dos campos de Contenido, contemplando claves ausentes.</li><li>Pedir al servicio de Markdown que transforme los textos; conservar el original en la base.</li><li>Preparar el ViewModel de detalle y un retorno local al listado con sus filtros.</li><li>Mostrar <code>Views/Materiales/Details.cshtml</code>. El navegador completa fórmulas, Mermaid y coloreado.</li></ol>
+          <h4 class="mt-4">Servicios y límite del flujo</h4><p class="small ss-muted mb-0"><code>MarkdownService.Renderizar(texto)</code> prepara el HTML con las reglas acordadas. Index y Details son públicos; no debe colocarse una restricción administrativa sobre todo MaterialesController si también contiene estas acciones. El enlace «Iniciar sesión» lleva a <code>CuentaController.Login</code>, documentado como puente en el flujo administrativo.</p>
+        </article>
+      </section>
+
+      <section class="tab-pane" id="flujo-admin" role="tabpanel" aria-labelledby="flujo-admin-tab" tabindex="0">
+        <div class="section-heading"><div><h2>Flujo de administración</h2><p>Entrar mediante el puente de login, gestionar materiales y etiquetas, y cerrar sesión. Incluye edición del contenido Markdown y persistencia de sus relaciones.</p></div><span class="ss-tag">Especificación propuesta</span></div>
+        <div class="nav-anchors"><a href="#admin-navigation">Pantallas y acceso</a><a href="#admin-screen-details">Detalle de cada pantalla</a><a href="#admin-data">Flujo de datos</a><a href="#admin-models">Modelos</a><a href="#admin-actions">Controladores y métodos</a></div>
+        <div class="ss-alert doc-block small"><strong>Decisión pendiente:</strong> Usuario no tiene roles ni permisos en el modelo actual. Antes de implementar este recorrido debe definirse quién está autorizado a administrar; una contraseña correcta no concede por sí sola ese permiso. Login, sesión y autorización todavía no están implementados.</div>
+        <article class="ss-card pad doc-block" id="admin-navigation"><div class="small-label mb-2">01 / Navegación</div><h3>Login como puente y pantallas protegidas</h3><p class="ss-muted">Todas las solicitudes de administración verifican sesión y permiso en el servidor. Las confirmaciones de eliminación son diálogos o estados del listado, no nuevos módulos.</p><div class="diagram-frame" data-diagram="admin-screens" role="img" aria-label="Login entre el área pública y la administración con formularios y cierre de sesión"><p class="diagram-status">Cargando diagrama Mermaid…</p></div>
+          <details><summary>Ver fuente Mermaid</summary><pre><code id="source-admin-screens">flowchart TD
+    as_P["Área pública - listado"] -->|Iniciar sesión| as_L
+    subgraph as_Puente["Puente de acceso"]
+        as_L["Login: correo y contraseña"]
+        as_C{"Sesión y permiso de administración"}
+        as_L -->|Enviar credenciales| as_C
+        as_C -->|Credenciales incorrectas| as_L
+        as_C -->|Sin permiso| as_X["Acceso denegado - 403"]
+    end
+    as_L -->|Cancelar| as_P
+    as_X -->|Volver| as_P
+    as_C -->|Acceso autorizado| as_D
+    subgraph as_Admin["Área administrativa - acceso protegido"]
+        as_D["Menú y listados: materiales / etiquetas"]
+        as_M["Crear o editar material"]
+        as_E["Crear o editar etiqueta"]
+        as_R["Confirmar eliminación desde el listado"]
+        as_D -->|Crear o editar material| as_M
+        as_M -->|Validación fallida: conservar datos| as_M
+        as_M -->|Guardar o cancelar| as_D
+        as_D -->|Crear o editar etiqueta| as_E
+        as_E -->|Validación fallida: conservar datos| as_E
+        as_E -->|Guardar o cancelar| as_D
+        as_D -->|Solicitar eliminar| as_R
+        as_R -->|Confirmar mediante POST o cancelar| as_D
+    end
+    as_D -->|POST Cerrar sesión| as_P
+    as_D -->|Sin sesión al solicitar una acción| as_L</code></pre><button type="button" class="copy-button mt-2" data-copy="source-admin-screens">Copiar Mermaid</button></details>
+        </article>
+        <article class="doc-block" id="admin-screen-details"><div class="small-label mb-2">02 / Qué ve y hace la persona</div><h3 class="mb-3">Detalle de las pantallas</h3><div class="flow-grid">
+          <section class="ss-card pad flow-screen"><h4>Puente de login · /Cuenta/Login</h4><p class="small"><strong>Ve:</strong> correo, contraseña, botón «Iniciar sesión», enlace de vuelta al área pública y un mensaje genérico si falla la autenticación.</p><p class="small"><strong>Hace:</strong> envía credenciales. Con sesión y permiso válidos entra a administración; puede cancelar sin modificar contenido.</p><p class="small ss-muted mb-0"><strong>Estados:</strong> campos vacíos, credenciales incorrectas, sesión creada, acceso denegado y error temporal. La contraseña se contrasta con su hash; no se muestra ni se precarga.</p></section>
+          <section class="ss-card pad flow-screen"><h4>Menú administrativo · /Administracion</h4><p class="small"><strong>Ve:</strong> dos listados, materiales y etiquetas; acciones de crear, editar y eliminar; confirmaciones de guardado y opción de cerrar sesión.</p><p class="small"><strong>Hace:</strong> busca un registro, abre su formulario o solicita eliminarlo. Confirmar una eliminación realiza POST; cancelar mantiene los datos.</p><p class="small ss-muted mb-0"><strong>Estados:</strong> listados con datos, vacíos, sin coincidencias y error. Una eliminación aplicada por otro usuario se trata como registro inexistente al volver a solicitarlo.</p></section>
+          <section class="ss-card pad flow-screen"><h4>Crear / editar material</h4><p class="small"><strong>Ve:</strong> título, tipo de contenido, selección múltiple de etiquetas y autores, textarea de enunciado y procedimiento, vista previa, guardar y cancelar.</p><p class="small"><strong>Hace:</strong> escribe Markdown, comprueba fórmulas y diagramas, asocia catálogos y envía el formulario. Editar precarga Markdown original, nunca HTML renderizado dentro del textarea.</p><p class="small ss-muted mb-0"><strong>Validación:</strong> título, tipo existente, contenido requerido según la regla acordada, al menos un autor e IDs de relaciones válidos. Si falla, conservar texto y selecciones y recargar las opciones. La selección de autores no significa conceder permisos de administración.</p></section>
+          <section class="ss-card pad flow-screen"><h4>Crear / editar etiqueta</h4><p class="small"><strong>Ve:</strong> nombre de la etiqueta, mensajes de validación, guardar y cancelar. Al editar, el nombre actual aparece precargado.</p><p class="small"><strong>Hace:</strong> crea o renombra una etiqueta que podrá asociarse a materiales. Guardar vuelve al listado; cancelar no modifica la base.</p><p class="small ss-muted mb-0"><strong>Validación:</strong> nombre no vacío y registro existente al editar. No hay un índice único sobre nombre en el modelo actual; una política de nombres repetidos sería una decisión adicional.</p></section>
+        </div><div class="ss-alert ss-alert-warning small mt-3"><strong>Eliminación y relaciones:</strong> borrar un material elimina sus filas de unión, no los usuarios ni las etiquetas. Borrar una etiqueta elimina sus asociaciones y deja los materiales sin esa etiqueta. La confirmación debe explicar ese efecto antes de enviar el POST. Este flujo no incluye CRUD de usuarios ni de tipos de contenido; sus registros se usan como catálogos existentes.</div></article>
+        <article class="ss-card pad doc-block" id="admin-data"><div class="small-label mb-2">03 / Flujo de datos</div><h3>Autenticación, edición y persistencia</h3><p class="ss-muted">La sesión acredita identidad; la autorización decide si esa identidad puede administrar. El formulario envía campos normales y el servidor construye el diccionario. Las conexiones de la vista previa son locales al navegador.</p><div class="diagram-frame" data-diagram="admin-data" role="img" aria-label="Flujo de datos de login, autorización, formularios y guardado con EF"><p class="diagram-status">Cargando diagrama Mermaid…</p></div>
+          <details><summary>Ver fuente Mermaid</summary><pre><code id="source-admin-data">flowchart TD
+    ad_U["Persona / navegador"]
+    ad_P1(["1.0 Recibir login y verificar hash"])
+    ad_D1[("usuario: identidad y hash de contraseña")]
+    ad_S["Sesión autenticada"]
+    ad_P2(["2.0 Comprobar sesión y política de administración"])
+    ad_POLICY["Política de acceso pendiente de definir"]
+    ad_P3(["3.0 Consultar listados, entidad y catálogos"])
+    ad_D2[("material + tipo_contenido + etiqueta")]
+    ad_D3[("material_usuario + material_etiqueta")]
+    ad_V["Vista administrativa y formulario - ViewModels"]
+    ad_PREVIEW(["Vista previa local: Markdown, KaTeX y Mermaid"])
+    ad_P4(["4.0 Validar formulario e IDs - POST autorizado"])
+    ad_P5(["5.0 Construir diccionario y actualizar relaciones"])
+    ad_P6(["6.0 Guardar con EF: diccionario a jsonb"])
+    ad_P7(["7.0 Confirmar y eliminar registro - POST autorizado"])
+    ad_U -->|POST: correo y contraseña| ad_P1
+    ad_P1 -->|Buscar usuario por correo| ad_D1
+    ad_D1 -->|ID y hash para verificación interna| ad_P1
+    ad_P1 -->|Identidad válida: crear sesión| ad_S
+    ad_P1 -->|Credenciales inválidas: mensaje genérico| ad_U
+    ad_S -->|Identidad de la sesión| ad_P2
+    ad_U -->|Solicitud administrativa GET o POST| ad_P2
+    ad_POLICY -->|Regla de permiso| ad_P2
+    ad_P2 -->|Sin sesión: volver al puente de login| ad_U
+    ad_P2 -->|Sin permiso: respuesta 403| ad_U
+    ad_P2 -->|GET permitido| ad_P3
+    ad_P3 -->|Lectura de materiales, tipos y etiquetas| ad_D2
+    ad_D2 -->|Registros y catálogos| ad_P3
+    ad_P3 -->|Consultar asociaciones| ad_D3
+    ad_D3 -->|IDs relacionados| ad_P3
+    ad_P3 -->|Consultar autores seleccionables| ad_D1
+    ad_D1 -->|Datos mínimos del catálogo de autores| ad_P3
+    ad_P3 -->|Datos actuales y opciones| ad_V
+    ad_V -->|HTML y valores originales| ad_U
+    ad_U -->|Textos editados en textarea| ad_PREVIEW
+    ad_PREVIEW -->|Resultado visible sin persistir| ad_U
+    ad_P2 -->|POST crear o editar permitido: campos e IDs| ad_P4
+    ad_P4 -->|Error: mensajes, texto y selecciones| ad_V
+    ad_P4 -->|Datos válidos| ad_P5
+    ad_P5 -->|Entidad y relaciones preparadas| ad_P6
+    ad_P6 -->|Escritura: crear o actualizar| ad_D2
+    ad_P6 -->|Escritura: sincronizar asociaciones| ad_D3
+    ad_P6 -->|Guardado correcto: redirigir al listado| ad_U
+    ad_P2 -->|POST eliminar permitido: ID confirmado| ad_P7
+    ad_P7 -->|Eliminar material o etiqueta| ad_D2
+    ad_P7 -->|Eliminar asociaciones por cascada| ad_D3
+    ad_P7 -->|Confirmación y redirección| ad_U
+    ad_U -->|POST cerrar sesión| ad_LOGOUT(["8.0 Invalidar sesión autenticada"])
+    ad_S -->|Sesión actual| ad_LOGOUT
+    ad_LOGOUT -->|Regreso al área pública| ad_U</code></pre><button type="button" class="copy-button mt-2" data-copy="source-admin-data">Copiar Mermaid</button></details><p class="diagram-note">Al crear o editar etiquetas se omite la construcción de Contenido y se guarda únicamente el nombre. Las operaciones POST validan también el token antifalsificación. El origen de la política de acceso está separado del almacén Usuario porque el esquema actual no tiene roles.</p>
+        </article>
+        <article class="ss-card pad doc-block" id="admin-models"><div class="small-label mb-2">04 / Modelos y contratos</div><h3>Entidades existentes y ViewModels por crear</h3><div class="table-responsive"><table class="table ss-table spec-table"><thead><tr><th scope="col">Modelo</th><th scope="col">Uso administrativo</th><th scope="col">Límite</th></tr></thead><tbody>
+          <tr><td><code>Usuario</code></td><td>Autenticar contra hash y elegir autores del material.</td><td>El hash se queda en el backend. Ser autor de un material no define autorización administrativa.</td></tr><tr><td><code>Material</code></td><td>Crear, consultar, editar y eliminar; guardar Contenido y relaciones.</td><td>No recibir la entidad completa directamente del formulario; usar campos permitidos en un ViewModel.</td></tr><tr><td><code>Etiqueta</code></td><td>CRUD de etiquetas y catálogo de selección múltiple.</td><td>Eliminar afecta sus asociaciones; no elimina materiales.</td></tr><tr><td><code>TipoContenido</code></td><td>Catálogo de selección del tipo de material.</td><td>Sin pantalla de mantenimiento en este flujo.</td></tr><tr><td><code>LoginViewModel</code> · propuesto</td><td>Correo y contraseña recibidos en el puente de acceso.</td><td>No se persiste como entidad ni se devuelve la contraseña al usuario.</td></tr><tr><td><code>AdministracionViewModel</code> · propuesto</td><td>Listados resumidos, búsqueda y mensajes de resultado.</td><td>Sin hashes ni credenciales de conexión.</td></tr><tr><td><code>MaterialFormViewModel</code> · propuesto</td><td>ID al editar, título, tipoId, Enunciado, Procedimiento, EtiquetaIds, UsuarioIds y opciones de catálogos.</td><td>Los IDs enviados se verifican en el servidor; opciones y errores se reconstruyen si falla el POST.</td></tr><tr><td><code>EtiquetaFormViewModel</code> · propuesto</td><td>ID al editar y nombre.</td><td>No modifica directamente las colecciones de materiales.</td></tr>
+        </tbody></table></div><p class="small ss-muted mb-0">AppDbContext ya administra las tablas de unión sin modelos intermedios. Las clases de sesión, autenticación y autorización se definirán al implementar el acceso; no existen como propiedades del modelo Usuario actual.</p></article>
+        <article class="ss-card pad doc-block" id="admin-actions"><div class="small-label mb-2">05 / Controladores y pseudocódigo</div><h3>Responsabilidades propuestas</h3><p class="ss-muted">Las siguientes secuencias son explicación lógica, no código ejecutable. Crear y editar pueden compartir reglas mediante un servicio sin cambiar el contrato de sus acciones.</p>
+          <h4 class="mt-4">CuentaController · puente de acceso</h4><div class="table-responsive"><table class="table ss-table spec-table"><thead><tr><th scope="col">Método</th><th scope="col">Secuencia lógica</th></tr></thead><tbody>
+            <tr><td><code>GET Login()</code></td><td>Si ya tiene sesión y permiso, dirigir a administración. Si no, mostrar el formulario sin contraseña precargada.</td></tr><tr><td><code>POST Login(formulario)</code></td><td>Validar campos y token → buscar por correo → verificar contraseña contra hash → si falla, mostrar error genérico → si es válida, crear sesión y comprobar la política de acceso → permitir administración o devolver acceso denegado.</td></tr><tr><td><code>POST Logout()</code></td><td>Validar token → invalidar la sesión actual → redirigir al listado público. No modificar materiales ni borrar usuarios.</td></tr>
+          </tbody></table></div>
+          <h4 class="mt-4">AdministracionController · acceso protegido</h4><ol class="flow-logic"><li><strong>GET Index(búsqueda):</strong> verificar sesión y permiso antes de consultar.</li><li>Obtener listados resumidos de materiales y etiquetas con sus filtros y orden.</li><li>Preparar mensajes de la operación anterior y mostrar <code>Views/Administracion/Index.cshtml</code>.</li><li>Los botones llevan a formularios GET o a confirmaciones; no ejecutan eliminaciones por GET.</li></ol>
+          <h4 class="mt-4">MaterialesController · acciones administrativas</h4><div class="table-responsive"><table class="table ss-table spec-table"><thead><tr><th scope="col">Método</th><th scope="col">Secuencia lógica</th></tr></thead><tbody>
+            <tr><td><code>GET Create()</code></td><td>Autorizar → cargar tipos, etiquetas y autores seleccionables → preparar formulario vacío → mostrar Create.</td></tr><tr><td><code>POST Create(formulario)</code></td><td>Autorizar y validar token → validar campos y referencias → si hay errores, devolver formulario con textos, selecciones y catálogos → crear material y diccionario {enunciado, procedimiento} → asignar etiquetas y al menos un autor válidos → guardar con EF → redirigir al menú con confirmación.</td></tr><tr><td><code>GET Edit(id)</code></td><td>Autorizar → buscar material y relaciones → si no existe, 404 → extraer Markdown original y selecciones actuales → cargar catálogos → mostrar Edit.</td></tr><tr><td><code>POST Edit(id, formulario)</code></td><td>Autorizar y validar token → comprobar que el ID de ruta coincide con el formulario y que el material existe → validar datos → actualizar solo campos permitidos → reconstruir diccionario y sincronizar colecciones → guardar → redirigir con confirmación. Si falla la validación, mantener lo escrito.</td></tr><tr><td><code>POST Delete(id)</code></td><td>Autorizar y validar token → buscar material confirmado → si no existe, informar 404 → eliminar material y sus uniones → guardar → regresar al menú. No eliminar usuarios ni etiquetas.</td></tr>
+          </tbody></table></div><p class="small ss-muted">Index y Details del mismo controlador son públicos y están descritos en el otro flujo. El permiso administrativo se aplica a Create, Edit y Delete.</p>
+          <h4 class="mt-4">EtiquetasController · acciones administrativas</h4><div class="table-responsive"><table class="table ss-table spec-table"><thead><tr><th scope="col">Método</th><th scope="col">Secuencia lógica</th></tr></thead><tbody>
+            <tr><td><code>GET Create()</code></td><td>Autorizar → mostrar formulario de nombre vacío.</td></tr><tr><td><code>POST Create(formulario)</code></td><td>Autorizar y validar token → validar nombre → si falla, conservarlo y mostrar el error → crear etiqueta → guardar → regresar al listado.</td></tr><tr><td><code>GET Edit(id)</code></td><td>Autorizar → buscar etiqueta o responder 404 → precargar nombre → mostrar formulario.</td></tr><tr><td><code>POST Edit(id, formulario)</code></td><td>Autorizar y validar token → comprobar ID y existencia → validar nombre → actualizar únicamente nombre → guardar → regresar al listado.</td></tr><tr><td><code>POST Delete(id)</code></td><td>Autorizar y validar token → comprobar existencia y confirmación → eliminar etiqueta y asociaciones → guardar → informar que los materiales se conservaron.</td></tr>
+          </tbody></table></div>
+          <h4 class="mt-4">Reglas compartidas y cierre de la operación</h4><ol class="flow-logic"><li>Autenticación verifica identidad; autorización verifica permiso en cada acción protegida.</li><li>El servicio de materiales, si se incorpora, concentra validación de relaciones y mínimo de autores; el controller coordina la solicitud y la respuesta.</li><li>EF serializa el diccionario a jsonb. No serializarlo primero a otro string ni guardar HTML de la vista previa como Markdown.</li><li>Después de un POST correcto, redirigir a un GET para evitar repetir el envío al recargar.</li><li>Si falla el guardado, mostrar un mensaje y conservar el formulario. Si la sesión venció, volver al puente de login; si el permiso falta, responder 403.</li></ol>
+        </article>
+      </section>
     </div>
     <footer class="doc-footer"><div class="d-flex flex-wrap justify-content-between gap-3"><span>Solucionario Sistemoso · Documento independiente del sitio MVC</span><span>Bootstrap 5.3.3 · Mermaid 11.4.1</span></div><p class="mt-2 mb-2">Bootstrap y los estilos están integrados en este HTML. Los diagramas y la vista previa editable requieren Internet para cargar sus bibliotecas; el texto y las fuentes permanecen disponibles sin conexión. Los modelos reflejan el código al generar esta versión y deben actualizarse si cambia el proyecto.</p><a href="https://getbootstrap.com/docs/5.3/" target="_blank" rel="noopener noreferrer">Documentación de Bootstrap</a><a href="https://mermaid.js.org/config/usage.html" target="_blank" rel="noopener noreferrer">Documentación de Mermaid</a></footer>
   </main>
@@ -806,7 +1007,21 @@ bool resultado = a || (a &amp;&amp; b);
       if (!(await load)) return;
       for (const frame of document.querySelectorAll('.tab-pane.active .diagram-frame')) {
         const key=frame.dataset.diagram; if(rendered.has(key)) continue; rendered.add(key);
-        try { const result=await mermaid.render('diagram-'+key,document.getElementById('source-'+key).textContent); frame.innerHTML=result.svg; result.bindFunctions?.(frame); }
+        try {
+          const result=await mermaid.render('diagram-'+key,document.getElementById('source-'+key).textContent);
+          frame.innerHTML=result.svg; result.bindFunctions?.(frame);
+          const svg=frame.querySelector('svg');
+          const toolbar=document.createElement('div');toolbar.className='d-flex flex-wrap align-items-center gap-3 mb-2 no-print';
+          const zoom=document.createElement('button');zoom.type='button';zoom.className='copy-button';zoom.textContent='Ampliar diagrama';zoom.setAttribute('aria-pressed','false');
+          const help=document.createElement('span');help.className='small ss-muted';help.textContent='Al ampliar puedes desplazar el diagrama horizontalmente.';
+          zoom.addEventListener('click',()=>{
+            const expanded=zoom.getAttribute('aria-pressed')!=='true';
+            svg.style.minWidth=expanded?Math.max(600,svg.viewBox.baseVal.width)+'px':'';
+            svg.style.width=expanded?Math.max(600,svg.viewBox.baseVal.width)+'px':'';
+            zoom.setAttribute('aria-pressed',String(expanded));zoom.textContent=expanded?'Ajustar al ancho':'Ampliar diagrama';
+          });
+          toolbar.append(zoom,help);frame.before(toolbar);
+        }
         catch { frame.textContent='No se pudo dibujar este diagrama. Su fuente Mermaid está disponible debajo.'; rendered.delete(key); }
       }
     }
