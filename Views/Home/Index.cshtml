@@ -1,8 +1,45 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Materiales";
+    var materiales = ViewData.Eval("Materiales") as IEnumerable<Material> ?? Enumerable.Empty<Material>();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1>Materiales</h1>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Título</th>
+                <th scope="col">ID del tipo de contenido</th>
+                <th scope="col">Contenido</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!materiales.Any())
+            {
+                <tr>
+                    <td colspan="4">No hay materiales registrados.</td>
+                </tr>
+            }
+            @foreach (var material in materiales)
+            {
+                <tr>
+                    <td>@material.Id</td>
+                    <td>@material.Titulo</td>
+                    <td>@material.TipoContenidoId</td>
+                    <td class="text-break">
+                        @if (material.Contenido.Count == 0)
+                        {
+                            <span>Sin contenido</span>
+                        }
+                        @foreach (var campo in material.Contenido)
+                        {
+                            <div><strong>@campo.Key:</strong> @campo.Value</div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </div>

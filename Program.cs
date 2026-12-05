@@ -1,15 +1,9 @@
-using Microsoft.EntityFrameworkCore;
-using SolucionarioSistemoso.Data;
+using SolucionarioSistemoso.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
-
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Falta configurar ConnectionStrings:DefaultConnection.");
-
-builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddScoped<MaterialService>();
 
 var app = builder.Build();
 

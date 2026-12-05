@@ -1,21 +1,31 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using SolucionarioSistemoso.Models;
+using SolucionarioSistemoso.Services;
 
 namespace SolucionarioSistemoso.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
+        private readonly MaterialService _materialService = new MaterialService();
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(ILogger<HomeController> logger, MaterialService materialService)
         {
             _logger = logger;
+            _materialService = materialService;
         }
 
         public IActionResult Index()
         {
-            return View();
+            var materiales = _materialService.GetAllMaterials();
+            var etiquetas = _materialService.GetAllEtiquetas();
+
+            return View(new
+            {
+                Materiales = materiales,
+                Etiquetas = etiquetas
+            });
         }
 
         public IActionResult Privacy()
