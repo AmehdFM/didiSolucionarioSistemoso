@@ -1,0 +1,27 @@
+﻿@model System.Collections.Generic.IReadOnlyList<SolucionarioSistemoso.Models.Material>
+
+@{
+    ViewData["Title"] = "Materiales";
+}
+
+<h1>Ejercicios y temas</h1>
+
+@if (Model.Count == 0)
+{
+    <p>Todavía no hay materiales en el catálogo.</p>
+}
+else
+{
+    <ul>
+        @foreach (var material in Model)
+        {
+            <li>
+                <a asp-controller="Materiales"
+                   asp-action="Details"
+                   asp-route-id="@material.Id">
+                    @material.Titulo
+                </a>
+            </li>
+        }
+    </ul>
+}

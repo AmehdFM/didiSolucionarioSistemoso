@@ -1,0 +1,17 @@
+﻿@model SolucionarioSistemoso.Models.Material
+
+@{
+    ViewData["Title"] = Model.Titulo;
+    Model.Contenido.TryGetValue("enunciado", out var enunciado);
+    Model.Contenido.TryGetValue("procedimiento", out var procedimiento);
+}
+
+<h1>@Model.Titulo</h1>
+
+<h2>Enunciado</h2>
+<p style="white-space: pre-wrap">@(enunciado ?? "Sin enunciado.")</p>
+
+<h2>Procedimiento</h2>
+<p style="white-space: pre-wrap">@(procedimiento ?? "Sin procedimiento.")</p>
+
+<a asp-controller="Materiales" asp-action="Index">Volver al catálogo</a>
