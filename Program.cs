@@ -4,6 +4,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<MaterialService>();
+builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
 

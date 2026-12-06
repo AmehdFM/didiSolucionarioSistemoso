@@ -8,12 +8,14 @@ namespace SolucionarioSistemoso.Controllers
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
-        private readonly MaterialService _materialService = new MaterialService();
+        private readonly MaterialService _materialService;
+        private readonly AuthService _authService;
 
-        public HomeController(ILogger<HomeController> logger, MaterialService materialService)
+        public HomeController(ILogger<HomeController> logger, MaterialService materialService, AuthService authService)
         {
             _logger = logger;
             _materialService = materialService;
+            _authService = authService;
         }
 
         public IActionResult Index()
@@ -34,6 +36,30 @@ namespace SolucionarioSistemoso.Controllers
             ViewData["Title"] = material.Titulo;
 
             return View(material);
+        }
+
+        public IActionResult Login()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult Login(string correo, string contrasena)
+        {
+            var usuario = _authService.IniciarSesion(correo, contrasena);
+            if (usuario == null)
+            {
+                ViewData["Error"] = "Correo o contraseña incorrectos.";
+                return View();
+            }
+
+            return RedirectToAction("Materiales");
+        }
+
+        public IActionResult Materiales()
+        {
+            ViewData["Materiales"] = _materialService.GetAllMaterials();
+            return View();
         }
 
         public IActionResult Privacy()

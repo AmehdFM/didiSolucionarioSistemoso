@@ -1,0 +1,21 @@
+@using System.Collections.Generic
+
+@{
+    ViewData["Title"] = "Materiales";
+    var materiales = ViewData["Materiales"] as List<Material> ?? new List<Material>();
+}
+
+<h1>Materiales</h1>
+
+<ul class="list-group">
+    @if (materiales.Count == 0)
+    {
+        <li class="list-group-item">No hay materiales registrados.</li>
+    }
+    @foreach (var material in materiales)
+    {
+        <li class="list-group-item">
+            <a asp-controller="Home" asp-action="Material" asp-route-id="@material.Id" class="btn btn-primary">@material.Titulo</a>
+        </li>
+    }
+</ul>
