@@ -6,6 +6,5 @@ namespace SolucionarioSistemoso.Models
 
         public string Nombre { get; set; } = string.Empty;
 
-        public ICollection<Material> Materiales { get; set; } = new List<Material>();
     }
 }

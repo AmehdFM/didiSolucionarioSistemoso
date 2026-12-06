@@ -18,14 +18,9 @@ namespace SolucionarioSistemoso.Controllers
 
         public IActionResult Index()
         {
-            var materiales = _materialService.GetAllMaterials();
-            var etiquetas = _materialService.GetAllEtiquetas();
-
-            return View(new
-            {
-                Materiales = materiales,
-                Etiquetas = etiquetas
-            });
+            ViewData["Materiales"] = _materialService.GetAllMaterials();
+            ViewData["Etiquetas"] = _materialService.GetAllEtiquetas();
+            return View();
         }
 
         public IActionResult Privacy()

@@ -1,6 +1,8 @@
-﻿@{
+﻿@using System.Collections.Generic
+
+@{
     ViewData["Title"] = "Materiales";
-    var materiales = ViewData.Eval("Materiales") as IEnumerable<Material> ?? Enumerable.Empty<Material>();
+    var materiales = ViewData["Materiales"] as List<Material> ?? new List<Material>();
 }
 
 <h1>Materiales</h1>
@@ -16,7 +18,7 @@
             </tr>
         </thead>
         <tbody>
-            @if (!materiales.Any())
+            @if (materiales.Count == 0)
             {
                 <tr>
                     <td colspan="4">No hay materiales registrados.</td>
@@ -29,13 +31,16 @@
                     <td>@material.Titulo</td>
                     <td>@material.TipoContenidoId</td>
                     <td class="text-break">
-                        @if (material.Contenido.Count == 0)
+                        @if (material.Contenido == null || material.Contenido.Count == 0)
                         {
                             <span>Sin contenido</span>
                         }
-                        @foreach (var campo in material.Contenido)
+                        else
                         {
-                            <div><strong>@campo.Key:</strong> @campo.Value</div>
+                            @foreach (var campo in material.Contenido)
+                            {
+                                <div><strong>@campo.Key:</strong> @campo.Value</div>
+                            }
                         }
                     </td>
                 </tr>
