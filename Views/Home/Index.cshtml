@@ -7,44 +7,15 @@
 
 <h1>Materiales</h1>
 
-<div class="table-responsive">
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th scope="col">ID</th>
-                <th scope="col">Título</th>
-                <th scope="col">ID del tipo de contenido</th>
-                <th scope="col">Contenido</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (materiales.Count == 0)
-            {
-                <tr>
-                    <td colspan="4">No hay materiales registrados.</td>
-                </tr>
-            }
-            @foreach (var material in materiales)
-            {
-                <tr>
-                    <td>@material.Id</td>
-                    <td>@material.Titulo</td>
-                    <td>@material.TipoContenidoId</td>
-                    <td class="text-break">
-                        @if (material.Contenido == null || material.Contenido.Count == 0)
-                        {
-                            <span>Sin contenido</span>
-                        }
-                        else
-                        {
-                            @foreach (var campo in material.Contenido)
-                            {
-                                <div><strong>@campo.Key:</strong> @campo.Value</div>
-                            }
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div>
+<ul class="list-group">
+    @if (materiales.Count == 0)
+    {
+        <li class="list-group-item">No hay materiales registrados.</li>
+    }
+    @foreach (var material in materiales)
+    {
+        <li class="list-group-item">
+            <a asp-controller="Home" asp-action="Material" asp-route-id="@material.Id" class="btn btn-primary">@material.Titulo</a>
+        </li>
+    }
+</ul>

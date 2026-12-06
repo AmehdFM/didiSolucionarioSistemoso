@@ -23,6 +23,12 @@ namespace SolucionarioSistemoso.Services
             ORDER BY nombre, id;
             """;
 
+        private const string sql_material = """
+            SELECT id, titulo, tipo_contenido_id, contenido::text AS contenido
+            FROM material
+            WHERE id = @id;
+            """;
+
         public List<Material> GetAllMaterials()
         {
             using (var connection = new NpgsqlConnection(_connectionString))
@@ -41,6 +47,28 @@ namespace SolucionarioSistemoso.Services
             }
         }
 
+        public Material? GetMaterial(int id)
+        {
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                connection.Open();
+                var fila = connection.QueryFirstOrDefault(sql_material, new { id });
+                if (fila == null)
+                {
+                    return null;
+                }
+
+                return new Material
+                {
+                    Id = (int)fila.id,
+                    Titulo = (string)fila.titulo,
+                    TipoContenidoId = (int)fila.tipo_contenido_id,
+                    Contenido = JsonSerializer.Deserialize<Dictionary<string, string>>(
+                        (string)fila.contenido) ?? new Dictionary<string, string>()
+                };
+            }
+        }
+
         public List<Etiqueta> GetAllEtiquetas()
         {
             using (var connection = new NpgsqlConnection(_connectionString))
@@ -49,5 +77,6 @@ namespace SolucionarioSistemoso.Services
                 return connection.Query<Etiqueta>(sql_etiquetas).ToList();
             }
         }
+
     }
 }
