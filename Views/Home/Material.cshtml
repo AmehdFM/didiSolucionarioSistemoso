@@ -1,3 +1,9 @@
+@using Markdig
+
+@{
+    var pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
+}
+
 @section Styles {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@highlightjs/cdn-assets@11.11.1/styles/github-dark.min.css" />
@@ -6,7 +12,11 @@
 <h1>@Model.Titulo</h1>
 
 <div id="contenido">
-    @Html.Raw((string?)ViewData["Html"])
+    @foreach (var campo in Model.Contenido)
+    {
+        <h3>@campo.Key</h3>
+        @Html.Raw(Markdown.ToHtml(campo.Value ?? "", pipeline))
+    }
 </div>
 
 @section Scripts {
@@ -18,9 +28,7 @@
         renderMathInElement(document.getElementById("contenido"), {
             delimiters: [
                 { left: "$$", right: "$$", display: true },
-                { left: "$", right: "$", display: false },
-                { left: "\\(", right: "\\)", display: false },
-                { left: "\\[", right: "\\]", display: true }
+                { left: "$", right: "$", display: false }
             ]
         });
         // Colorear el código según su lenguaje

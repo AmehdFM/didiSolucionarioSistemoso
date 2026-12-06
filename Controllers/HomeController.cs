@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Markdig;
 using SolucionarioSistemoso.Models;
 using SolucionarioSistemoso.Services;
 
@@ -32,15 +31,7 @@ namespace SolucionarioSistemoso.Controllers
                 return NotFound();
             }
 
-            var pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
-            var html = "";
-            foreach (var campo in material.Contenido)
-            {
-                html += "<h3>" + campo.Key + "</h3>\n" + Markdown.ToHtml(campo.Value ?? "", pipeline);
-            }
-
             ViewData["Title"] = material.Titulo;
-            ViewData["Html"] = html;
 
             return View(material);
         }
