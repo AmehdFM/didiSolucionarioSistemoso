@@ -7,6 +7,8 @@
 
 <h1>Materiales</h1>
 
+<a asp-controller="Home" asp-action="EditorMaterial" class="btn btn-primary mb-3">Crear material</a>
+
 <ul class="list-group">
     @if (materiales.Count == 0)
     {
@@ -15,7 +17,7 @@
     @foreach (var material in materiales)
     {
         <li class="list-group-item">
-            <a asp-controller="Home" asp-action="Material" asp-route-id="@material.Id" class="btn btn-primary">@material.Titulo</a>
+            <a asp-controller="Home" asp-action="EditorMaterial" asp-route-id="@material.Id" class="btn btn-primary">@material.Titulo</a>
         </li>
     }
 </ul>

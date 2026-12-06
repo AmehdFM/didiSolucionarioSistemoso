@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Markdig;
 using Microsoft.AspNetCore.Mvc;
 using SolucionarioSistemoso.Models;
 using SolucionarioSistemoso.Services;
@@ -84,9 +85,51 @@ namespace SolucionarioSistemoso.Controllers
             return View();
         }
 
-        public IActionResult Privacy()
+        public IActionResult EditorMaterial(int id = 0)
         {
-            return View();
+            var material = id == 0 ? new Material() : _materialService.GetMaterial(id);
+            if (material == null)
+            {
+                return NotFound();
+            }
+
+            material.Contenido.TryAdd("enunciado", string.Empty);
+            material.Contenido.TryAdd("procedimiento", string.Empty);
+            ViewData["TiposContenido"] = _materialService.GetAllTiposContenido();
+            ViewData["ContainerClass"] = "container-fluid";
+            return View(material);
+        }
+
+        [HttpPost]
+        public IActionResult EditorMaterial(Material material)
+        {
+            var tipos = _materialService.GetAllTiposContenido();
+            if (!tipos.Any(tipo => tipo.Id == material.TipoContenidoId))
+            {
+                ModelState.AddModelError("TipoContenidoId", "Selecciona un tipo de contenido.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                ViewData["TiposContenido"] = tipos;
+                ViewData["ContainerClass"] = "container-fluid";
+                return View(material);
+            }
+
+            material.Titulo = material.Titulo.Trim();
+            if (!_materialService.GuardarMaterial(material))
+            {
+                return NotFound();
+            }
+
+            return RedirectToAction("Materiales");
+        }
+
+        [HttpPost]
+        public IActionResult VistaPrevia(string? contenido)
+        {
+            var pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().DisableHtml().Build();
+            return Content(Markdown.ToHtml(contenido ?? string.Empty, pipeline), "text/html");
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

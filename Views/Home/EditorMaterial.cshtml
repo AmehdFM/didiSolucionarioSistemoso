@@ -1,0 +1,83 @@
+@model Material
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Crear material" : "Editar material";
+    var tipos = ViewData["TiposContenido"] as List<TipoContenido> ?? new List<TipoContenido>();
+    var indice = 0;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@@highlightjs/cdn-assets@11.11.1/styles/github-dark.min.css" />
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-controller="Home" asp-action="EditorMaterial" method="post" id="editor-material" onsubmit="return validarTitulo()"
+      data-preview-url="@Url.Action("VistaPrevia", "Home")">
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Titulo" class="form-label">Título</label>
+        <textarea asp-for="Titulo" class="form-control" rows="2" required></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TipoContenidoId" class="form-label">Tipo de contenido</label>
+        <select asp-for="TipoContenidoId" class="form-select" required>
+            <option value="">Selecciona un tipo</option>
+            @foreach (var tipo in tipos)
+            {
+                <option value="@tipo.Id">@tipo.Nombre</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label for="campo" class="form-label">Campo a editar</label>
+        <select id="campo" class="form-select">
+            @foreach (var campo in Model.Contenido)
+            {
+                <option value="@campo.Key">@campo.Key</option>
+            }
+        </select>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            @foreach (var campo in Model.Contenido)
+            {
+                <label for="contenido-@indice" class="visually-hidden">@campo.Key</label>
+                <textarea id="contenido-@indice" name="Contenido[@campo.Key]" data-campo="@campo.Key"
+                          class="form-control font-monospace @(indice == 0 ? "" : "d-none")"
+                          rows="22" spellcheck="false">@campo.Value</textarea>
+                indice++;
+            }
+        </div>
+        <div class="col-md-6">
+            <div id="vista-previa" class="border rounded p-3 h-100 overflow-auto" aria-label="Vista previa"></div>
+        </div>
+    </div>
+
+    <p id="estado-previa" class="text-danger" role="status"></p>
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-controller="Home" asp-action="Materiales" class="btn btn-secondary">Volver</a>
+</form>
+
+@section Scripts {
+    <script>
+        function validarTitulo() {
+            const titulo = document.getElementById("Titulo").value;
+            if (titulo.length > 200) {
+                alert("El título no puede superar los 200 caracteres.");
+                return false;
+            }
+            return true;
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@@highlightjs/cdn-assets@11.11.1/highlight.min.js"></script>
+    <script type="module" src="~/js/editor-material.js" asp-append-version="true"></script>
+}
