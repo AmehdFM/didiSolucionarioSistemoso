@@ -11,6 +11,12 @@
 
 <h1>@Model.Titulo</h1>
 
+<!--NUEVO PARA BUSCAR-->
+<a asp-controller="Home" asp-action="Index"
+   asp-route-busqueda="@(ViewData["Busqueda"])">
+    Volver al catálogo
+</a>
+
 <div id="contenido">
     @foreach (var campo in Model.Contenido)
     {

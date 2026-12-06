@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Materiales";
     var materiales = ViewData["Materiales"] as List<Material> ?? new List<Material>();
+	//nueva variable para la busqueda
+    var busqueda = ViewData["Busqueda"] as string ?? string.Empty;
 }
 
 <div class="text-end mb-3">
@@ -11,7 +13,20 @@
 
 <h1>Materiales</h1>
 
-<ul class="list-group">
+<!--BUscador-->
+<form asp-controller="Home" asp-action="Index" method="get" class="mb-3">
+    <label for="busqueda" class="form-label">Buscar por Tema</label>
+    <div class="input-group">
+        <input id="busqueda" name="busqueda" value="@busqueda" class="form-control" />
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        <a asp-controller="Home" asp-action="Index"
+           class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+
+@{/*
+-<ul class="list-group">
     @if (materiales.Count == 0)
     {
         <li class="list-group-item">No hay materiales registrados.</li>
@@ -20,6 +35,32 @@
     {
         <li class="list-group-item">
             <a asp-controller="Home" asp-action="Material" asp-route-id="@material.Id" class="btn btn-primary">@material.Titulo</a>
+        </li>
+    }
+</ul> 
+
+*/}
+
+<ul class="list-group">
+    @if (materiales.Count == 0)
+    {
+        <li class="list-group-item">
+            @(busqueda.Length == 0
+                    ? "No hay materiales registrados."
+                    : "No se encontraron materiales con ese título.")
+    </li>
+        }
+
+    @foreach (var material in materiales)
+    {
+        <li class="list-group-item">
+            <a asp-controller="Home"
+               asp-action="Material"
+               asp-route-id="@material.Id"
+               asp-route-busqueda="@busqueda"
+               class="btn btn-primary">
+                @material.Titulo
+            </a>
         </li>
     }
 </ul>

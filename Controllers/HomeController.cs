@@ -18,14 +18,35 @@ namespace SolucionarioSistemoso.Controllers
             _authService = authService;
         }
 
+        /*
         public IActionResult Index()
         {
             ViewData["Materiales"] = _materialService.GetAllMaterials();
             ViewData["Etiquetas"] = _materialService.GetAllEtiquetas();
             return View();
+        }*/
+
+        public IActionResult Index(string? busqueda)
+        {
+            var texto = busqueda?.Trim() ?? string.Empty;
+            var materiales = _materialService.GetAllMaterials();
+
+            if (texto.Length > 0)
+            {
+                materiales = materiales
+                    .Where(material => material.Titulo.Contains(
+                        texto, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            ViewData["Materiales"] = materiales;
+            ViewData["Etiquetas"] = _materialService.GetAllEtiquetas();
+            ViewData["Busqueda"] = texto;
+
+            return View();
         }
 
-        public IActionResult Material(int id)
+        public IActionResult Material(int id, string? busqueda)
         {
             var material = _materialService.GetMaterial(id);
             if (material == null)
@@ -35,6 +56,7 @@ namespace SolucionarioSistemoso.Controllers
 
             ViewData["Title"] = material.Titulo;
 
+            ViewData["Busqueda"] = busqueda;
             return View(material);
         }
 
