@@ -7,17 +7,21 @@
 
 <h1>Materiales</h1>
 
-<a asp-controller="Home" asp-action="EditorMaterial" class="btn btn-primary mb-3">Crear material</a>
+<a asp-controller="Home" asp-action="EditorMaterial" class="btn btn-brand mb-3">Crear material</a>
 
-<ul class="list-group">
+<ul class="list-group ss-card">
     @if (materiales.Count == 0)
     {
         <li class="list-group-item">No hay materiales registrados.</li>
     }
     @foreach (var material in materiales)
     {
-        <li class="list-group-item">
-            <a asp-controller="Home" asp-action="EditorMaterial" asp-route-id="@material.Id" class="btn btn-primary">@material.Titulo</a>
+        <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+            <a asp-controller="Home" asp-action="EditorMaterial" asp-route-id="@material.Id" class="btn btn-brand">@material.Titulo</a>
+            <form asp-controller="Home" asp-action="EliminarMaterial" asp-route-id="@material.Id" method="post"
+                  onsubmit="return confirm('¿Deseas eliminar este material?')">
+                <button type="submit" class="btn btn-brand-danger">Eliminar</button>
+            </form>
         </li>
     }
 </ul>

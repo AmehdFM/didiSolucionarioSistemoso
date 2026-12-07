@@ -6,19 +6,15 @@
     var busqueda = ViewData["Busqueda"] as string ?? string.Empty;
 }
 
-<div class="text-end mb-3">
-    <a asp-controller="Home" asp-action="Login" class="btn btn-primary">Panel</a>
-</div>
-
 <h1>Materiales</h1>
 
-<form asp-controller="Home" asp-action="Index" method="get" class="mb-3">
+<form asp-controller="Home" asp-action="Index" method="get" class="ss-filter mb-3">
     <label for="busqueda" class="form-label">Buscar por Tema</label>
     <div class="input-group">
-        <input id="busqueda" name="busqueda" value="@busqueda" class="form-control" />
-        <button type="submit" class="btn btn-primary">Buscar</button>
+        <input id="busqueda" name="busqueda" value="@busqueda" class="form-control ss-control" />
+        <button type="submit" class="btn btn-brand">Buscar</button>
         <a asp-controller="Home" asp-action="Index"
-           class="btn btn-outline-secondary">Limpiar</a>
+           class="btn btn-brand-outline">Limpiar</a>
     </div>
 </form>
 
@@ -39,7 +35,7 @@
 
 */}
 
-<ul class="list-group">
+<ul class="list-group ss-card">
     @if (materiales.Count == 0)
     {
         <li class="list-group-item">
@@ -56,7 +52,7 @@
                asp-action="Material"
                asp-route-id="@material.Id"
                asp-route-busqueda="@busqueda"
-               class="btn btn-primary">
+               class="btn btn-brand">
                 @material.Titulo
             </a>
         </li>

@@ -13,11 +13,11 @@
 
 <!--NUEVO PARA BUSCAR-->
 <a asp-controller="Home" asp-action="Index"
-   asp-route-busqueda="@(ViewData["Busqueda"])">
+   asp-route-busqueda="@(ViewData["Busqueda"])" class="btn btn-brand-outline mb-3">
     Volver al catálogo
 </a>
 
-<div id="contenido">
+<div id="contenido" class="ss-card p-3">
     @foreach (var campo in Model.Contenido)
     {
         <h3>@campo.Key</h3>

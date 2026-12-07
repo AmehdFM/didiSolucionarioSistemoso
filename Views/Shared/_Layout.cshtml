@@ -12,6 +12,12 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="ss-theme">
+    <nav class="navbar ss-card rounded-0 mb-3">
+        <div class="container justify-content-between">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-brand-outline">Menú</a>
+            <a asp-controller="Home" asp-action="Login" class="btn btn-brand">Panel</a>
+        </div>
+    </nav>
     <div class="@(ViewData["ContainerClass"] ?? "container")">
         <main role="main" class="pb-3">
             @RenderBody()

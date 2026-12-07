@@ -47,6 +47,11 @@ namespace SolucionarioSistemoso.Services
             WHERE id = @id;
             """;
 
+        private const string sql_eliminar_material = """
+            DELETE FROM material
+            WHERE id = @id;
+            """;
+
         public List<Material> GetAllMaterials()
         {
             using (var connection = new NpgsqlConnection(_connectionString))
@@ -118,6 +123,15 @@ namespace SolucionarioSistemoso.Services
                     tipoContenidoId = material.TipoContenidoId,
                     contenido = JsonSerializer.Serialize(material.Contenido)
                 }) > 0;
+            }
+        }
+
+        public bool EliminarMaterial(int id)
+        {
+            using (var connection = new NpgsqlConnection(_connectionString))
+            {
+                connection.Open();
+                return connection.Execute(sql_eliminar_material, new { id }) > 0;
             }
         }
 

@@ -85,6 +85,17 @@ namespace SolucionarioSistemoso.Controllers
             return View();
         }
 
+        [HttpPost]
+        public IActionResult EliminarMaterial(int id)
+        {
+            if (!_materialService.EliminarMaterial(id))
+            {
+                return NotFound();
+            }
+
+            return RedirectToAction("Materiales");
+        }
+
         public IActionResult EditorMaterial(int id = 0)
         {
             var material = id == 0 ? new Material() : _materialService.GetMaterial(id);
