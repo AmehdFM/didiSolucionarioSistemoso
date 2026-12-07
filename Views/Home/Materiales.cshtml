@@ -1,13 +1,35 @@
 @using System.Collections.Generic
 
+
 @{
-    ViewData["Title"] = "Materiales";
+    var sugeridos = ViewData["Sugeridos"] is true;
+    ViewData["Title"] = sugeridos ? "Sugerencias pendientes" : "Materiales";
     var materiales = ViewData["Materiales"] as List<Material> ?? new List<Material>();
 }
 
-<h1>Materiales</h1>
+<h1>@ViewData["Title"]</h1>
 
-<a asp-controller="Home" asp-action="EditorMaterial" class="btn btn-brand mb-3">Crear material</a>
+<div class="d-flex gap-2 mb-3">
+    <a asp-controller="Home" asp-action="EditorMaterial"
+       class="btn btn-brand">
+        Crear material
+    </a>
+
+    @if (sugeridos)
+    {
+        <a asp-controller="Home" asp-action="Materiales"
+           class="btn btn-brand-outline">
+            Ver publicados
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Home" asp-action="Materiales"
+           asp-route-sugeridos="true" class="btn btn-brand-outline">
+            Sugeridos
+        </a>
+    }
+</div>
 
 <ul class="list-group ss-card">
     @if (materiales.Count == 0)

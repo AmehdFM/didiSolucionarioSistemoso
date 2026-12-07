@@ -61,8 +61,26 @@
     </div>
 
     <p id="estado-previa" class="text-danger" role="status"></p>
-    <button type="submit" class="btn btn-brand">Guardar</button>
-    <a asp-controller="Home" asp-action="Materiales" class="btn btn-brand-secondary">Volver</a>
+    @if (Model.is_suggested)
+    {
+        <button type="submit" name="aceptar" value="true" class="btn btn-brand">
+            Aceptar y publicar
+        </button>
+
+        <a asp-controller="Home" asp-action="Materiales"
+           asp-route-sugeridos="true" class="btn btn-brand-secondary">
+            Volver a sugeridos
+        </a>
+    }
+    else
+    {
+        <button type="submit" class="btn btn-brand">Guardar</button>
+
+        <a asp-controller="Home" asp-action="Materiales"
+           class="btn btn-brand-secondary">
+            Volver
+        </a>
+    }
 </form>
 
 @section Scripts {

@@ -10,5 +10,6 @@ namespace SolucionarioSistemoso.Models
         public int TipoContenidoId { get; set; }
         public Dictionary<string,string> Contenido { get; set; } = new Dictionary<string,string>();
         public List<Etiqueta> Etiquetas { get; set; } = new List<Etiqueta>();
+        public bool is_suggested { get; set; } 
     }
 }
